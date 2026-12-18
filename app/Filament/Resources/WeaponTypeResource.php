@@ -47,9 +47,7 @@ class WeaponTypeResource extends Resource
                 Tables\Columns\TextColumn::make('name')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('code')->sortable(),
                 Tables\Columns\IconColumn::make('is_active')->boolean(),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                ...\App\Filament\ProductAuditColumns::make(),
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_active'),

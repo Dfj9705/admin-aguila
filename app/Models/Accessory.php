@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Accessory extends Model
 {
+    use TracksProductUsers;
+    use HasPublicProduct;
     use HasFactory;
 
     protected $fillable = [
@@ -22,8 +24,6 @@ class Accessory extends Model
         'stock_min',
         'images',
         'is_active',
-        'created_by',
-        'updated_by',
         'compatible_brand_model_id',
     ];
 

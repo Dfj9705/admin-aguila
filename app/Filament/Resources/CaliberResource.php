@@ -61,10 +61,7 @@ class CaliberResource extends Resource
                     ->boolean()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('created_at')
-                    ->label('Creado')
-                    ->dateTime()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                ...\App\Filament\ProductAuditColumns::make(),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

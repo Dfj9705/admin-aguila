@@ -258,6 +258,7 @@ class AccessoryResource extends Resource
                 ->sortable(),
 
             Tables\Columns\IconColumn::make('is_active')->label('Activo')->boolean(),
+            ...\App\Filament\ProductAuditColumns::make(showUsers: true),
         ])
             ->filters([
                 Tables\Filters\SelectFilter::make('category_id')
