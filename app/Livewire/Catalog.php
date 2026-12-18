@@ -38,14 +38,29 @@ class Catalog extends Component
     public array $filters = [];
     public int $photo = 0;
 
+    public function mount(string $tipo, ?int $id = null): void
+    {
+        $this->tipo = $tipo;
+        $this->id = $id;
+        $this->initializeFilters();
+    }
+
+    private function initializeFilters(): void
+    {
+        // Livewire uses the initial array to distinguish a checkbox group from a boolean.
+        $this->filters = array_fill_keys(array_keys(self::TYPES[$this->tipo][1]), []);
+    }
+
     public function updatedFilters(): void
     {
+        $this->validate(['filters.*' => 'array', 'filters.*.*' => 'integer']);
         $this->resetPage();
     }
 
     public function clear(): void
     {
-        $this->reset('filters');
+        $this->initializeFilters();
+        $this->resetValidation();
         $this->resetPage();
     }
 
@@ -62,7 +77,6 @@ class Catalog extends Component
             $query->with('compatibleBrandModel.brand');
         }
         if ($this->id === null) {
-            $this->validate(['filters.*' => 'array', 'filters.*.*' => 'integer']);
             foreach ($fields as $key => [$relation, $label]) {
                 $related = (new $model)->$relation()->getRelated();
                 $choices = $related->whereIn('id', (clone $active)->select($key))->orderBy('name');
@@ -70,7 +84,7 @@ class Catalog extends Component
                     $choices->with('brand');
                 }
                 $options[$key] = [$label, $choices->get()];
-                if (!empty($this->filters[$key])) {
+                if (is_array($this->filters[$key] ?? null) && $this->filters[$key]) {
                     $query->whereIn($key, $this->filters[$key]);
                 }
             }

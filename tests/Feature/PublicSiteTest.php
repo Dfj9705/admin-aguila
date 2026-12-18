@@ -43,8 +43,20 @@ class PublicSiteTest extends TestCase
             $this->get("/productos/$tipo")->assertOk()->assertSee('Disponible');
             $this->get("/detalle/$tipo/1")->assertOk()->assertSee('demo.png');
             $this->get("/detalle/$tipo/2")->assertNotFound();
-            Livewire::test(Catalog::class, compact('tipo'))->set('filters.brand_id',[2])
-                ->assertSee('No hay productos')->call('clear')->assertSee('Ejemplo');
+            $group = match ($tipo) {
+                'armas' => 'weapon_type_id',
+                'municiones' => 'caliber_id',
+                'accesorios' => 'category_id',
+            };
+            Livewire::test(Catalog::class, compact('tipo'))
+                ->assertSet("filters.$group", [])
+                ->set("filters.$group", ['1'])->assertHasNoErrors()->assertSee('Disponible')
+                ->set("filters.$group", ['1', '2'])->assertSee('Disponible')
+                ->set("filters.$group", ['2'])->assertSee('No hay productos')
+                ->set("filters.$group", [])->assertSee('Disponible')
+                ->set('filters.brand_id', ['2'])->assertSee('No hay productos')
+                ->call('clear')->assertSet('filters.brand_id', [])->assertSet("filters.$group", [])
+                ->set("filters.$group", ['1'])->assertHasNoErrors()->assertSee('Disponible');
         }
     }
 
