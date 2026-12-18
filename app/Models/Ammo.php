@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Ammo extends Model
 {
+    use HasPublicProduct;
     use HasFactory;
 
     protected $fillable = [

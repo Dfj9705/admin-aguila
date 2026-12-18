@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Weapon extends Model
 {
+    use HasPublicProduct;
     protected $fillable = [
         'serial_number',
         'brand_id',

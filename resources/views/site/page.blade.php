@@ -4,6 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>{{ $title }} | Armería Águila Comandos</title>
+    @isset($canonical)
+        <link rel="canonical" href="{{ $canonical }}">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Armería Águila Comandos">
+        <meta property="og:locale" content="es_GT">
+        <meta property="og:url" content="{{ $canonical }}">
+        <meta property="og:title" content="{{ $title }} · {{ $previewPrice }}">
+        <meta property="og:description" content="Precio: {{ $previewPrice }} · Armería Águila Comandos">
+        <meta property="og:image" content="{{ $previewImage }}">
+        <meta property="og:image:alt" content="{{ $title }}">
+    @endisset
     <link rel="icon" href="{{ asset('site/logo.png') }}">
     <link rel="stylesheet" href="{{ asset('bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('site/style.css') }}">

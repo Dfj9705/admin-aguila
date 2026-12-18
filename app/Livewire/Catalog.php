@@ -67,9 +67,7 @@ class Catalog extends Component
     public function render()
     {
         [$model, $fields] = self::TYPES[$this->tipo];
-        $active = $model === Weapon::class
-            ? Weapon::where('status', 'ACTIVE')
-            : $model::where('is_active', true);
+        $active = $model::published();
 
         $options = [];
         $query = (clone $active)->with(array_column($fields, 0));

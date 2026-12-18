@@ -42,9 +42,27 @@ class PublicSiteTest extends TestCase
         foreach (['armas'=>'weapons','municiones'=>'ammos','accesorios'=>'accessories'] as $tipo=>$table) {
             DB::statement("CREATE TABLE $table (id integer, brand_id integer, brand_model_id integer, caliber_id integer, weapon_type_id integer, category_id integer, compatible_brand_model_id integer, status text, is_active integer, images text)");
             DB::statement("INSERT INTO $table VALUES (1,1,1,1,1,1,1,'ACTIVE',1,'[\"demo.png\"]'),(2,1,1,1,1,1,1,'INACTIVE',0,null)");
+            foreach (['price','price_per_box','unit_price'] as $column) {
+                DB::statement("ALTER TABLE $table ADD COLUMN $column INTEGER DEFAULT 1250");
+            }
+        }
+        $migration = require database_path('migrations/2026_12_18_000001_add_product_slugs.php');
+        $migration->up();
+        foreach (['armas'=>'weapons','municiones'=>'ammos','accesorios'=>'accessories'] as $tipo=>$table) {
+            $slug = DB::table($table)->where('id', 1)->value('slug');
+            $inactive = DB::table($table)->where('id', 2)->value('slug');
+            $this->assertSame($tipo === 'accesorios' ? 'ejemplo' : 'ejemplo-ejemplo', $slug);
+            $this->assertNotSame($slug, $inactive);
+            $this->get("/detalle/$tipo/$inactive")->assertNotFound();
             $this->get("/productos/$tipo")->assertOk()->assertSee('Disponible')->assertDontSee('Copiar enlace');
-            $url = url("/detalle/$tipo/1");
+            $url = url("/detalle/$tipo/$slug");
+            $this->get("/detalle/$tipo/1")->assertStatus(301)->assertRedirect($url);
             $this->get($url)->assertOk()->assertSee('demo.png')
+                ->assertSee('property="og:title" content="Ejemplo', false)
+                ->assertSee('Q 1,250.00', false)
+                ->assertSee('property="og:description" content="Precio: Q 1,250.00', false)
+                ->assertSee('property="og:image" content="'.asset('storage/demo.png').'"', false)
+                ->assertSee('property="og:url" content="'.$url.'"', false)
                 ->assertSee('Copiar enlace')->assertSee('Compartir')->assertSee('value="'.$url.'"', false);
             $this->get("/detalle/$tipo/2")->assertNotFound();
             if ($tipo === 'armas') {
@@ -55,7 +73,7 @@ class PublicSiteTest extends TestCase
                     'color' => '#242424', 'color_text' => 'Negro',
                     'magazine_capacity' => 12, 'barrel_length_mm' => 100,
                 ]);
-                foreach (['/productos/armas', '/detalle/armas/1'] as $path) {
+                foreach (['/productos/armas', $url] as $path) {
                     $this->get($path)->assertOk()->assertSee('background-color: #242424')
                         ->assertSee('Negro')->assertSee('Cargador: 12 cartuchos')->assertSee('Cañón: 100 mm');
                 }
@@ -75,6 +93,13 @@ class PublicSiteTest extends TestCase
                 ->call('clear')->assertSet('filters.brand_id', [])->assertSet("filters.$group", [])
                 ->set("filters.$group", ['1'])->assertHasNoErrors()->assertSee('Disponible');
         }
+        $weapon = new \App\Models\Weapon(['brand_id'=>1, 'brand_model_id'=>1]);
+        $weapon->timestamps = false;
+        $weapon->id = 3;
+        $weapon->save();
+        $this->assertStringStartsWith('ejemplo-ejemplo-', $weapon->slug);
+        $migration->down();
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('weapons', 'slug'));
     }
 
     public function test_contact(): void

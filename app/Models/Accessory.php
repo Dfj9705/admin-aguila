@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Accessory extends Model
 {
+    use HasPublicProduct;
     use HasFactory;
 
     protected $fillable = [

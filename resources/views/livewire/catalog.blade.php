@@ -30,22 +30,13 @@
             @forelse($items as $item)
                 @php
                     $images = array_values($item->images ?: []);
-                    $name = trim($item->brand?->name.' '.match($tipo) {
-                        'armas' => $item->brandModel?->name,
-                        'municiones' => $item->name.' '.$item->caliber?->name,
-                        default => $item->name,
-                    });
-                    $price = match($tipo) {
-                        'armas' => $item->price,
-                        'municiones' => $item->price_per_box,
-                        default => $item->unit_price,
-                    };
+                    $name = $item->productName();
                     $stock = match($tipo) {
                         'armas' => $item->available,
                         'municiones' => $item->in_boxes - $item->out_boxes,
                         default => $item->in_quantity - $item->out_quantity,
                     };
-                    $detail = route('detalle', [$tipo, $item->id]);
+                    $detail = route('detalle', [$tipo, $item->slug]);
                 @endphp
                 <div class="col" wire:key="product-{{ $item->id }}">
                     <article class="panel h-100 overflow-hidden {{ $id ? 'row g-0' : 'd-flex flex-column' }}">
@@ -100,7 +91,7 @@
                                 @endif
                                 <p style="white-space:pre-line">{{ $item->description }}</p>
                             @endif
-                            <strong class="mt-auto fs-5">{{ is_numeric($price) ? 'Q '.number_format($price, 2) : 'Consultar precio' }}</strong>
+                            <strong class="mt-auto fs-5">{{ $item->productPrice() }}</strong>
                             @if($id)
                                 @include('site.share')
                             @else
