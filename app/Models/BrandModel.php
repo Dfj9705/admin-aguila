@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BrandModel extends Model
 {
+    use TracksProductUsers;
     use HasFactory;
 
     protected $table = 'brand_models';

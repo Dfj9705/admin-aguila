@@ -183,6 +183,7 @@ class AmmoResource extends Resource
                 IconColumn::make('is_active')
                     ->label('Activo')
                     ->boolean(),
+                ...\App\Filament\ProductAuditColumns::make(showUsers: true),
             ])
             ->actions([
                 EditAction::make(),

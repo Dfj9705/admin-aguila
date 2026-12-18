@@ -245,6 +245,7 @@ class WeaponResource extends Resource
                 TextColumn::make('stock')->label('Stock')->badge(),
                 TextColumn::make('status')->label('Estado')->badge(),
 
+                ...\App\Filament\ProductAuditColumns::make(showUsers: true),
             ])->description("Lista de armas")
             ->filters([
                 SelectFilter::make('brand_id')

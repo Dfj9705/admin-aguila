@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class WeaponType extends Model
 {
+    use TracksProductUsers;
     use HasFactory;
 
     protected $fillable = [

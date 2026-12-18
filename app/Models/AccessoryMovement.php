@@ -9,6 +9,7 @@ use Illuminate\Validation\ValidationException;
 
 class AccessoryMovement extends Model
 {
+    use TracksProductUsers;
     use HasFactory;
 
     protected $fillable = [

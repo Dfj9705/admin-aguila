@@ -27,6 +27,7 @@ class MovementsRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('quantity')->label('Cantidad'),
                 Tables\Columns\TextColumn::make('unit_cost')->label('Costo')->money('GTQ', true),
                 Tables\Columns\TextColumn::make('reference')->label('Referencia'),
+                ...\App\Filament\ProductAuditColumns::make(),
             ])
             ->headerActions([
                 CreateAction::make('ingreso')

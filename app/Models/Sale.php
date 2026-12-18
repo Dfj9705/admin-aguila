@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Sale extends Model
 {
+    use TracksProductUsers;
     use HasFactory;
 
     protected $fillable = [
@@ -31,8 +32,6 @@ class Sale extends Model
         'fel_qr',
         'fel_fecha_hora_anulacion',
         'fel_motivo_anulacion',
-        'created_by',
-        'updated_by',
     ];
 
     protected $casts = [

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AccessoryCategory extends Model
 {
+    use TracksProductUsers;
     use HasFactory;
 
     protected $fillable = ['name', 'is_active'];

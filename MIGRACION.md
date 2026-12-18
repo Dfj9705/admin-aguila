@@ -22,3 +22,13 @@ Las fotos de portada, las categorías y el logotipo proceden del repositorio agu
 El catálogo genera /detalle/{tipo}/{slug}. Los enlaces numéricos antiguos redirigen con HTTP 301 si el producto sigue publicado. El slug se conserva al editar el nombre. Las altas deben pasar por Eloquent para generar el slug automáticamente, incluido el administrador de Filament. Si usas importaciones SQL directas, debes proporcionar un slug único por tabla.
 
 La respuesta HTML incluye Open Graph con el nombre, el precio y la primera foto. Sin foto se utiliza el logotipo. Comprueba que la ficha y la URL de og:image sean accesibles públicamente sin sesión y por HTTPS. Las pruebas desde localhost no permiten comprobar cómo muestran la tarjeta las redes sociales.
+
+## Seguimiento de productos en Filament
+
+En una base con las tablas originales ya instaladas, respalda los datos y ejecuta `php artisan migrate --path=database/migrations/2026_12_18_000002_track_product_users.php` antes de habilitar las ediciones. Esta migración agrega referencias a usuarios en 13 tablas. Ventas y accesorios ya cuentan con ellas. Las 15 tablas conservan sus fechas originales.
+
+En los listados de armas, municiones y accesorios aparecen Creado por y Modificado por. Activa las fechas desde el selector de columnas. En los demás listados de inventario y ventas puedes activar allí también los usuarios. Las horas se muestran en la zona de Guatemala.
+
+Los eventos de Eloquent registran al usuario autenticado al crear y al modificar. El creador permanece igual. Los registros previos sin autor conocido muestran Sin registro. Las operaciones sin sesión no se asignan a otro usuario. Los cambios mediante SQL directo, actualizaciones masivas sin eventos o guardado silencioso omiten esta auditoría.
+
+El seguimiento conserva la última modificación y la creación, sin historial de ediciones intermedias ni eliminaciones. Si necesitas preservar la identidad de los responsables, conserva sus registros en users. Al eliminar un usuario, sus referencias pasan a nulo.

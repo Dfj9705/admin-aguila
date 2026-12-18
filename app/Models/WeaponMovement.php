@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WeaponMovement extends Model
 {
+    use TracksProductUsers;
     protected $fillable = [
         'weapon_id',
         'type',

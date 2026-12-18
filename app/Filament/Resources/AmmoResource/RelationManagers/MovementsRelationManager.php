@@ -80,6 +80,7 @@ class MovementsRelationManager extends RelationManager
                     ->label('Usuario')
                     ->toggleable(isToggledHiddenByDefault: true),
 
+                ...\App\Filament\ProductAuditColumns::make(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('type')

@@ -377,6 +377,7 @@ class SaleResource extends Resource
                 }),
                 Tables\Columns\TextColumn::make('total')->label('Total')->money('GTQ')->sortable(),
                 Tables\Columns\TextColumn::make('created_at')->dateTime()->label('Creada'),
+                ...\App\Filament\ProductAuditColumns::make(includeCreatedAt: false),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

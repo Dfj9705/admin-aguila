@@ -59,6 +59,7 @@ class UnitsRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Ingreso')
                     ->dateTime(),
+                ...\App\Filament\ProductAuditColumns::make(includeCreatedAt: false),
             ])
             ->headerActions([
                 Action::make('ingreso')
