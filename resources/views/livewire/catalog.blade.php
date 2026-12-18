@@ -73,22 +73,36 @@
                         <div class="p-3 d-flex flex-column {{ $id ? 'col-lg-6 p-lg-5' : 'flex-grow-1' }}">
                             <small>{{ $stock > 0 ? 'Disponible' : 'Agotado' }}</small>
                             <h2 class="h4 my-2">{{ $name }}</h2>
-                            <p>{{ match($tipo) {
-                                'armas' => $item->type?->name.' · '.$item->caliber?->name,
-                                'municiones' => $item->rounds_per_box.' unidades por caja',
-                                default => $item->category?->name,
-                            } }}</p>
+                            @if($tipo === 'armas')
+                                <div class="specs d-flex flex-wrap gap-2 mb-3">
+                                    @if($item->type?->name)<span class="badge">{{ $item->type->name }}</span>@endif
+                                    @if($item->caliber?->name)<span class="badge">{{ $item->caliber->name }}</span>@endif
+                                    @if($item->magazine_capacity > 0)
+                                        <span class="badge">Cargador: {{ $item->magazine_capacity }} cartuchos</span>
+                                    @endif
+                                    @if($item->barrel_length_mm > 0)
+                                        <span class="badge">Cañón: {{ $item->barrel_length_mm }} mm</span>
+                                    @endif
+                                    @php($hex = preg_match('/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i', (string) $item->color) ? $item->color : null)
+                                    @if(filled($item->color_text) || $hex)
+                                        <span class="badge">
+                                            @if($hex)<span class="swatch" style="background-color: {{ $hex }}"></span>@endif
+                                            {{ filled($item->color_text) ? $item->color_text : $hex }}
+                                        </span>
+                                    @endif
+                                </div>
+                            @else
+                                <p>{{ $tipo === 'municiones' ? $item->rounds_per_box.' unidades por caja' : $item->category?->name }}</p>
+                            @endif
                             @if($id)
-                                @if($tipo === 'armas')
-                                    <p>Color {{ $item->color_text }} · Capacidad {{ $item->magazine_capacity }} · Cañón {{ $item->barrel_length_mm }} mm</p>
-                                @elseif($tipo === 'accesorios' && $item->compatibleBrandModel)
+                                @if($tipo === 'accesorios' && $item->compatibleBrandModel)
                                     <p>Compatible con {{ $item->compatibleBrandModel->brand?->name }} {{ $item->compatibleBrandModel->name }}</p>
                                 @endif
                                 <p style="white-space:pre-line">{{ $item->description }}</p>
                             @endif
                             <strong class="mt-auto fs-5">{{ is_numeric($price) ? 'Q '.number_format($price, 2) : 'Consultar precio' }}</strong>
                             @unless($id)<a class="btn mt-3" href="{{ $detail }}">Ver detalle</a>@endunless
-                            <a class="mt-3 text-center" href="https://wa.me/50232832297?text={{ rawurlencode('Hola, quiero información sobre '.$name.' '.$detail) }}">Consultar por WhatsApp ↗</a>
+                            <a class="mt-3 text-center" href="https://wa.me/50232832297?text={{ rawurlencode('Hola, quiero información sobre '.$name.' '.$detail) }}"><x-fab-whatsapp class="network-icon" aria-hidden="true" /> Consultar por WhatsApp ↗</a>
                         </div>
                     </article>
                 </div>

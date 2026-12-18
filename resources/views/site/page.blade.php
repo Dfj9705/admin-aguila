@@ -80,7 +80,7 @@
     <div class="container d-flex flex-wrap justify-content-between gap-4">
         <div><b>Armería Águila Comandos</b><br>Calle Escuela, zona 0, local A, Jutiapa<br><a href="https://www.google.com/maps/dir/?api=1&destination=armeria%20aguila%20comandos%2C%20jutiapa%2C%20jutiapa">Cómo llegar ↗</a></div>
         <div><a href="tel:+50277367641">+502 7736 7641</a><br><a href="https://wa.me/50232832297">WhatsApp · 3283 2297</a><br><a href="mailto:web@armeriaaguilacomandos.com">web@armeriaaguilacomandos.com</a></div>
-        <div><a href="https://www.facebook.com/share/1NmhsiXEEs/">Facebook</a><br><a href="https://www.facebook.com/share/18EFKQPoRt/">Facebook alternativo</a><br><a href="https://www.instagram.com/aguilacomandos/">Instagram</a></div>
+        @include('site.social')
     </div>
 </footer>
 @livewireScripts

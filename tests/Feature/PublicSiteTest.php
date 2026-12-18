@@ -22,6 +22,8 @@ class PublicSiteTest extends TestCase
             $this->get($path)->assertOk();
         }
         $this->get('/admin')->assertRedirect('/admin/login');
+        $this->get('/')->assertSee('https://www.tiktok.com/@aguilacomandos', false)
+            ->assertSee('aria-label="TikTok"', false)->assertSee('network-icon');
         $this->get('/productos/foo')->assertNotFound();
     }
 
@@ -43,6 +45,19 @@ class PublicSiteTest extends TestCase
             $this->get("/productos/$tipo")->assertOk()->assertSee('Disponible');
             $this->get("/detalle/$tipo/1")->assertOk()->assertSee('demo.png');
             $this->get("/detalle/$tipo/2")->assertNotFound();
+            if ($tipo === 'armas') {
+                foreach (['color', 'color_text', 'magazine_capacity', 'barrel_length_mm'] as $column) {
+                    DB::statement("ALTER TABLE weapons ADD COLUMN $column TEXT");
+                }
+                DB::table('weapons')->where('id', 1)->update([
+                    'color' => '#242424', 'color_text' => 'Negro',
+                    'magazine_capacity' => 12, 'barrel_length_mm' => 100,
+                ]);
+                foreach (['/productos/armas', '/detalle/armas/1'] as $path) {
+                    $this->get($path)->assertOk()->assertSee('background-color: #242424')
+                        ->assertSee('Negro')->assertSee('Cargador: 12 cartuchos')->assertSee('Cañón: 100 mm');
+                }
+            }
             $group = match ($tipo) {
                 'armas' => 'weapon_type_id',
                 'municiones' => 'caliber_id',
