@@ -28,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandLogo(asset('aguila.png'))
+            ->brandLogo(asset('site/logo.png'))
             ->brandLogoHeight('50px')
 
             // ->brandLogoHeight('150px')
@@ -38,7 +38,7 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Lime,
 
             ])
-            ->favicon(asset('aguila.png'))
+            ->favicon(asset('site/logo.png'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([
