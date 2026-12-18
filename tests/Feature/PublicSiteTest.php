@@ -16,6 +16,23 @@ class PublicSiteTest extends TestCase
             'database.connections.demo' => ['driver' => 'sqlite', 'database' => ':memory:']]);
     }
 
+    public function test_panel_access_and_public_assets(): void
+    {
+        $panel = \Filament\Facades\Filament::getPanel('admin');
+        $user = new \App\Models\User(['email' => 'Admin@example.org']);
+        config(['site.admin_emails' => []]);
+        $this->assertFalse($user->canAccessPanel($panel));
+        config(['site.admin_emails' => ['admin@example.org']]);
+        $this->assertTrue($user->canAccessPanel($panel));
+        $user->email = 'other@example.org';
+        $this->assertFalse($user->canAccessPanel($panel));
+        $this->get('/admin/login')->assertOk()->assertSee('/site/logo.png', false);
+        $this->get('/')->assertOk()->assertSee('/site/bootstrap.min.css', false);
+        foreach (['logo.png', 'bootstrap.min.css'] as $asset) {
+            $this->assertGreaterThan(0, filesize(public_path('site/'.$asset)));
+        }
+    }
+
     public function test_routes(): void
     {
         foreach (['/', '/productos', '/contacto', '/quienes-somos', '/mision-vision', '/admin/login'] as $path) {

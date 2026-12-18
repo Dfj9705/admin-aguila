@@ -16,7 +16,7 @@
         <meta property="og:image:alt" content="{{ $title }}">
     @endisset
     <link rel="icon" href="{{ asset('site/logo.png') }}">
-    <link rel="stylesheet" href="{{ asset('bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('site/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('site/style.css') }}">
     @livewireStyles
 </head>

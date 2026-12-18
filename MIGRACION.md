@@ -32,3 +32,9 @@ En los listados de armas, municiones y accesorios aparecen Creado por y Modifica
 Los eventos de Eloquent registran al usuario autenticado al crear y al modificar. El creador permanece igual. Los registros previos sin autor conocido muestran Sin registro. Las operaciones sin sesión no se asignan a otro usuario. Los cambios mediante SQL directo, actualizaciones masivas sin eventos o guardado silencioso omiten esta auditoría.
 
 El seguimiento conserva la última modificación y la creación, sin historial de ediciones intermedias ni eliminaciones. Si necesitas preservar la identidad de los responsables, conserva sus registros en users. Al eliminar un usuario, sus referencias pasan a nulo.
+
+## Acceso al administrador en producción
+
+Antes de actualizar, añade en .env FILAMENT_ADMIN_EMAILS="administrador@example.com" con el correo real del usuario de Filament. Para varias cuentas, separa los correos con comas dentro de las comillas. Cada cuenta debe existir y usar su propia contraseña. Todos los correos autorizados tienen el mismo acceso al panel. Fuera del entorno local, la lista vacía impide el acceso. Tras cada cambio ejecuta `php artisan config:clear` y `php artisan config:cache`.
+
+En cPanel, public_html/site debe apuntar a admin-aguila/public/site. La portada utiliza site/bootstrap.min.css y el panel utiliza site/logo.png. No se necesitan enlaces individuales para esos archivos.
