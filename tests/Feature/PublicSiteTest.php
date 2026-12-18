@@ -42,8 +42,10 @@ class PublicSiteTest extends TestCase
         foreach (['armas'=>'weapons','municiones'=>'ammos','accesorios'=>'accessories'] as $tipo=>$table) {
             DB::statement("CREATE TABLE $table (id integer, brand_id integer, brand_model_id integer, caliber_id integer, weapon_type_id integer, category_id integer, compatible_brand_model_id integer, status text, is_active integer, images text)");
             DB::statement("INSERT INTO $table VALUES (1,1,1,1,1,1,1,'ACTIVE',1,'[\"demo.png\"]'),(2,1,1,1,1,1,1,'INACTIVE',0,null)");
-            $this->get("/productos/$tipo")->assertOk()->assertSee('Disponible');
-            $this->get("/detalle/$tipo/1")->assertOk()->assertSee('demo.png');
+            $this->get("/productos/$tipo")->assertOk()->assertSee('Disponible')->assertDontSee('Copiar enlace');
+            $url = url("/detalle/$tipo/1");
+            $this->get($url)->assertOk()->assertSee('demo.png')
+                ->assertSee('Copiar enlace')->assertSee('Compartir')->assertSee('value="'.$url.'"', false);
             $this->get("/detalle/$tipo/2")->assertNotFound();
             if ($tipo === 'armas') {
                 foreach (['color', 'color_text', 'magazine_capacity', 'barrel_length_mm'] as $column) {

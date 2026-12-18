@@ -101,7 +101,11 @@
                                 <p style="white-space:pre-line">{{ $item->description }}</p>
                             @endif
                             <strong class="mt-auto fs-5">{{ is_numeric($price) ? 'Q '.number_format($price, 2) : 'Consultar precio' }}</strong>
-                            @unless($id)<a class="btn mt-3" href="{{ $detail }}">Ver detalle</a>@endunless
+                            @if($id)
+                                @include('site.share')
+                            @else
+                                <a class="btn mt-3" href="{{ $detail }}">Ver detalle</a>
+                            @endif
                             <a class="mt-3 text-center" href="https://wa.me/50232832297?text={{ rawurlencode('Hola, quiero información sobre '.$name.' '.$detail) }}"><x-fab-whatsapp class="network-icon" aria-hidden="true" /> Consultar por WhatsApp ↗</a>
                         </div>
                     </article>
