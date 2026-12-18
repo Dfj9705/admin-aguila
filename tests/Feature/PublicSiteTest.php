@@ -1,0 +1,61 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\{Catalog, Contact};
+use Illuminate\Support\Facades\{DB, Http, Mail};
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class PublicSiteTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['app.key' => str_repeat('a', 32), 'database.default' => 'demo',
+            'database.connections.demo' => ['driver' => 'sqlite', 'database' => ':memory:']]);
+    }
+
+    public function test_routes(): void
+    {
+        foreach (['/', '/productos', '/contacto', '/quienes-somos', '/mision-vision', '/admin/login'] as $path) {
+            $this->get($path)->assertOk();
+        }
+        $this->get('/admin')->assertRedirect('/admin/login');
+        $this->get('/productos/foo')->assertNotFound();
+    }
+
+    public function test_products(): void
+    {
+        foreach (['brands','brand_models','calibers','weapon_types','accessory_categories'] as $table) {
+            DB::statement("CREATE TABLE $table (id integer, name text, brand_id integer)");
+            DB::table($table)->insert(['id'=>1,'name'=>'Ejemplo','brand_id'=>1]);
+        }
+        DB::statement('CREATE TABLE weapon_units (weapon_id integer, status text)');
+        DB::statement('CREATE TABLE ammo_movements (ammo_id integer, type text, boxes integer, rounds integer)');
+        DB::statement('CREATE TABLE accessory_movements (accessory_id integer, type text, quantity integer)');
+        DB::statement("INSERT INTO weapon_units VALUES (1,'IN_STOCK')");
+        DB::statement("INSERT INTO ammo_movements VALUES (1,'IN',1,0)");
+        DB::statement("INSERT INTO accessory_movements VALUES (1,'in',1)");
+        foreach (['armas'=>'weapons','municiones'=>'ammos','accesorios'=>'accessories'] as $tipo=>$table) {
+            DB::statement("CREATE TABLE $table (id integer, brand_id integer, brand_model_id integer, caliber_id integer, weapon_type_id integer, category_id integer, compatible_brand_model_id integer, status text, is_active integer, images text)");
+            DB::statement("INSERT INTO $table VALUES (1,1,1,1,1,1,1,'ACTIVE',1,'[\"demo.png\"]'),(2,1,1,1,1,1,1,'INACTIVE',0,null)");
+            $this->get("/productos/$tipo")->assertOk()->assertSee('Disponible');
+            $this->get("/detalle/$tipo/1")->assertOk()->assertSee('demo.png');
+            $this->get("/detalle/$tipo/2")->assertNotFound();
+            Livewire::test(Catalog::class, compact('tipo'))->set('filters.brand_id',[2])
+                ->assertSee('No hay productos')->call('clear')->assertSee('Ejemplo');
+        }
+    }
+
+    public function test_contact(): void
+    {
+        config(['site.key'=>'test','site.secret'=>'secret','site.recipient'=>'test@example.org']);
+        Http::fake(['*'=>Http::response(['success'=>true])]);
+        Mail::shouldReceive('raw')->once();
+        Livewire::test(Contact::class)->call('send')->assertHasErrors(['email'])
+            ->set('name','Demo')->set('email','demo@example.org')->set('subject','Hola')
+            ->set('message','Prueba')->call('send')->assertHasErrors(['form'])
+            ->call('send','test')->assertHasNoErrors()->assertSee('Mensaje enviado');
+    }
+}

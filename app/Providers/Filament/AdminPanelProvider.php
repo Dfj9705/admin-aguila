@@ -26,9 +26,8 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('')
+            ->path('admin')
             ->login()
-            ->domain(getenv('APP_URL'))
             ->brandLogo(asset('aguila.png'))
             ->brandLogoHeight('50px')
 
